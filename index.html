@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPMG · AI Maturity Diagnostic</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&display=swap');
+
+:root {
+  --kpmg-blue: #00338D;
+  --kpmg-blue-dark: #001F5B;
+  --kpmg-blue-light: #0052CC;
+  --kpmg-cyan: #00A3E0;
+  --kpmg-navy: #0C1D3A;
+  --surface: #F4F6FA;
+  --surface-2: #FFFFFF;
+  --text: #1A2332;
+  --text-muted: #5A6B80;
+  --border: #DDE3ED;
+  --success: #00A870;
+  --warning: #F5A623;
+  --danger: #E5383B;
+  --accent: #7B61FF;
+  --radius: 12px;
+  --shadow: 0 2px 12px rgba(0,51,141,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,51,141,0.12);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--surface);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* HEADER */
+.app-header {
+  background: linear-gradient(135deg, var(--kpmg-navy) 0%, var(--kpmg-blue) 50%, var(--kpmg-blue-light) 100%);
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(0,51,141,0.25);
+}
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.logo-mark {
+  width: 44px; height: 44px;
+  background: white;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--kpmg-blue);
+  letter-spacing: -1px;
+}
+.logo-text {
+  color: white;
+}
+.logo-text h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+.logo-text span {
+  font-size: 12px;
+  opacity: 0.7;
+  font-weight: 300;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+.btn-header {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-header:hover { background: rgba(255,255,255,0.25); }
+
+/* PROGRESS BAR */
+.progress-bar-container {
+  background: rgba(0,0,0,0.2);
+  height: 4px;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--kpmg-cyan), #7B61FF);
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  border-radius: 0 2px 2px 0;
+}
+
+/* MAIN LAYOUT */
+.main-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+/* STEP NAVIGATION */
+.step-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 32px;
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  padding: 6px;
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+.step-tab {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 8px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: all 0.3s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.step-tab .step-num {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 0.3s;
+}
+.step-tab.active {
+  background: var(--kpmg-blue);
+  color: white;
+}
+.step-tab.active .step-num {
+  background: white;
+  color: var(--kpmg-blue);
+}
+.step-tab.completed .step-num {
+  background: var(--success);
+  color: white;
+}
+.step-tab.completed { color: var(--success); }
+
+/* SECTIONS */
+.section {
+  display: none;
+  animation: fadeSlide 0.4s ease;
+}
+.section.active { display: block; }
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* CARDS */
+.card {
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.card-icon {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.card-header h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+.card-header p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* FORM ELEMENTS */
+.form-group {
+  margin-bottom: 20px;
+}
+.form-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+.form-label .required { color: var(--danger); }
+.form-sublabel {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  display: block;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="email"],
+select,
+textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: white;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--kpmg-blue);
+  box-shadow: 0 0 0 3px rgba(0,51,141,0.1);
+}
+textarea { resize: vertical; min-height: 80px; }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.form-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+/* RATING SCALE */
+.rating-scale {
+  display: flex;
+  gap: 0;
+  margin-top: 6px;
+}
+.rating-scale .rs-option {
+  flex: 1;
+  padding: 10px 4px;
+  border: 1.5px solid var(--border);
+  background: white;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  transition: all 0.2s;
+  font-family: inherit;
+  color: var(--text-muted);
+}
+.rating-scale .rs-option:first-child { border-radius: 8px 0 0 8px; }
+.rating-scale .rs-option:last-child { border-radius: 0 8px 8px 0; }
+.rating-scale .rs-option:not(:first-child) { border-left: none; }
+.rating-scale .rs-option.selected {
+  background: var(--kpmg-blue);
+  border-color: var(--kpmg-blue);
+  color: white;
+}
+.rating-scale .rs-option:hover:not(.selected) {
+  background: var(--surface);
+}
+.scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  padding: 0 4px;
+}
+
+/* YES/NO TOGGLE */
+.toggle-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.toggle-btn {
+  padding: 8px 20px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s;
+  color: var(--text-muted);
+}
+.toggle-btn.selected {
+  background: var(--kpmg-blue);
+  border-color: var(--kpmg-blue);
+  color: white;
+}
+
+/* MULTI-SELECT CHIPS */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.chip {
+  padding: 8px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  background: white;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  transition: all 0.2s;
+  color: var(--text-muted);
+  user-select: none;
+}
+.chip.selected {
+  background: var(--kpmg-blue);
+  border-color: var(--kpmg-blue);
+  color: white;
+}
+.chip:hover:not(.selected) { border-color: var(--kpmg-blue-light); }
+
+/* SLIDER */
+.slider-container {
+  margin-top: 8px;
+}
+.slider-container input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  outline: none;
+  border: none;
+  padding: 0;
+}
+.slider-container input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--kpmg-blue);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,51,141,0.3);
+}
+.slider-value {
+  text-align: center;
+  font-weight: 700;
+  font-size: 24px;
+  color: var(--kpmg-blue);
+  margin-top: 4px;
+  font-family: 'Fraunces', serif;
+}
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* MATRIX TABLE */
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.matrix-table th {
+  background: var(--kpmg-navy);
+  color: white;
+  padding: 10px 8px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 12px;
+}
+.matrix-table th:first-child {
+  text-align: left;
+  border-radius: 8px 0 0 0;
+  min-width: 200px;
+}
+.matrix-table th:last-child { border-radius: 0 8px 0 0; }
+.matrix-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.matrix-table td:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+.matrix-table tr:hover td {
+  background: rgba(0,51,141,0.03);
+}
+.matrix-table input[type="radio"] {
+  width: 18px; height: 18px;
+  accent-color: var(--kpmg-blue);
+  cursor: pointer;
+}
+
+/* BUTTONS */
+.btn-primary {
+  background: var(--kpmg-blue);
+  color: white;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary:hover { background: var(--kpmg-blue-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn-secondary {
+  background: white;
+  color: var(--kpmg-blue);
+  border: 1.5px solid var(--kpmg-blue);
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-secondary:hover { background: var(--surface); }
+
+.btn-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* RESULTS PAGE */
+.score-hero {
+  background: linear-gradient(135deg, var(--kpmg-navy) 0%, var(--kpmg-blue) 60%, var(--kpmg-blue-light) 100%);
+  border-radius: 16px;
+  padding: 48px;
+  text-align: center;
+  color: white;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.score-hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(0,163,224,0.2) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.score-hero h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 400;
+  margin-bottom: 8px;
+  opacity: 0.9;
+}
+.score-big {
+  font-family: 'Fraunces', serif;
+  font-size: 96px;
+  font-weight: 700;
+  letter-spacing: -4px;
+  line-height: 1;
+  margin: 16px 0;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+.score-big span {
+  font-size: 40px;
+  font-weight: 400;
+  opacity: 0.7;
+  letter-spacing: 0;
+}
+.maturity-label {
+  display: inline-block;
+  padding: 8px 24px;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+.maturity-1 { background: rgba(229,56,59,0.3); }
+.maturity-2 { background: rgba(245,166,35,0.3); }
+.maturity-3 { background: rgba(0,163,224,0.3); }
+.maturity-4 { background: rgba(0,168,112,0.3); }
+.maturity-5 { background: rgba(123,97,255,0.3); }
+
+.score-context {
+  font-size: 14px;
+  opacity: 0.8;
+  margin-top: 12px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* DIMENSION SCORES */
+.dim-scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.dim-card {
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--kpmg-blue);
+}
+.dim-card h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+.dim-card .dim-score-value {
+  font-family: 'Fraunces', serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--kpmg-blue);
+  letter-spacing: -1px;
+}
+.dim-card .dim-score-value span {
+  font-size: 16px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.dim-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.dim-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+.color-strategy { background: #00338D; }
+.color-data { background: #00A3E0; }
+.color-tech { background: #7B61FF; }
+.color-talent { background: #00A870; }
+.color-governance { background: #F5A623; }
+.color-operations { background: #E5383B; }
+
+/* RADAR */
+.radar-container {
+  max-width: 450px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* RECOMMENDATIONS */
+.rec-item {
+  display: flex;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.rec-item:last-child { border-bottom: none; }
+.rec-priority {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  flex-shrink: 0;
+  font-family: 'Fraunces', serif;
+}
+.priority-high { background: rgba(229,56,59,0.12); color: var(--danger); }
+.priority-medium { background: rgba(245,166,35,0.12); color: var(--warning); }
+.priority-low { background: rgba(0,168,112,0.12); color: var(--success); }
+.rec-content h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.rec-content p { font-size: 13px; color: var(--text-muted); }
+.rec-tags { display: flex; gap: 6px; margin-top: 8px; }
+.rec-tag {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+/* BENCHMARK TABLE */
+.bench-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.bench-table th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--surface);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.bench-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.bench-table tr:hover td { background: rgba(0,51,141,0.02); }
+.bench-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.bench-above { background: rgba(0,168,112,0.12); color: var(--success); }
+.bench-at { background: rgba(0,163,224,0.12); color: var(--kpmg-cyan); }
+.bench-below { background: rgba(229,56,59,0.12); color: var(--danger); }
+
+/* SECTION INTRO */
+.section-intro {
+  margin-bottom: 28px;
+}
+.section-intro h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+.section-intro p {
+  color: var(--text-muted);
+  font-size: 15px;
+  max-width: 700px;
+}
+
+/* WELCOME SCREEN */
+.welcome-hero {
+  text-align: center;
+  padding: 60px 40px;
+  background: var(--surface-2);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 28px;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.welcome-hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--kpmg-blue), var(--kpmg-cyan), var(--accent));
+}
+.welcome-hero h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+  color: var(--kpmg-navy);
+}
+.welcome-hero p {
+  color: var(--text-muted);
+  font-size: 16px;
+  max-width: 600px;
+  margin: 0 auto 28px;
+}
+.welcome-features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 800px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+.welcome-feat {
+  padding: 20px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+.welcome-feat .feat-icon {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+.welcome-feat h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.welcome-feat p {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* VALIDATION */
+.validation-error {
+  color: var(--danger);
+  font-size: 12px;
+  margin-top: 4px;
+  display: none;
+}
+.form-group.error input,
+.form-group.error select {
+  border-color: var(--danger);
+}
+.form-group.error .validation-error {
+  display: block;
+}
+
+/* TOOLTIP */
+.tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: help;
+  margin-left: 6px;
+  position: relative;
+}
+.tooltip-trigger:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--kpmg-navy);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+  max-width: 250px;
+  white-space: normal;
+  z-index: 10;
+  margin-bottom: 6px;
+  box-shadow: var(--shadow-lg);
+}
+
+/* PRINT */
+@media print {
+  .app-header, .step-nav, .btn-group, .btn-header { display: none !important; }
+  .section { display: block !important; }
+  .main-container { padding: 0; }
+  .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .main-container { padding: 16px; }
+  .form-row, .form-row-3, .dim-scores, .welcome-features { grid-template-columns: 1fr; }
+  .score-big { font-size: 64px; }
+  .score-hero { padding: 32px 20px; }
+  .step-nav { gap: 2px; }
+  .step-tab { font-size: 10px; padding: 8px 4px; }
+  .btn-group { flex-direction: column; gap: 10px; }
+}
+
+/* LOADING */
+.generating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 40px;
+  text-align: center;
+}
+.spinner {
+  width: 48px; height: 48px;
+  border: 4px solid var(--border);
+  border-top-color: var(--kpmg-blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 20px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Department badge */
+.dept-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: var(--surface);
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Risk indicator */
+.risk-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.risk-item {
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.risk-item .risk-level {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.risk-item p {
+  font-size: 13px;
+  color: var(--text);
+}
+.risk-high { border-left: 3px solid var(--danger); }
+.risk-high .risk-level { color: var(--danger); }
+.risk-medium { border-left: 3px solid var(--warning); }
+.risk-medium .risk-level { color: var(--warning); }
+.risk-low { border-left: 3px solid var(--success); }
+.risk-low .risk-level { color: var(--success); }
+
+/* Investment analysis */
+.invest-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.invest-row:last-child { border: none; }
+.invest-label { flex: 1; font-size: 14px; font-weight: 500; }
+.invest-bar-bg {
+  flex: 2;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.invest-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--kpmg-blue);
+}
+.invest-val { font-weight: 700; font-size: 14px; min-width: 60px; text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-mark">AI</div>
+      <div class="logo-text">
+        <h1>AI Maturity Diagnostic</h1>
+        <span>KPMG Advisory · Powered by Intelligence</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-header" onclick="resetAll()">⟳ Reiniciar</button>
+      <button class="btn-header" id="btnExport" onclick="exportReport()" style="display:none;">↓ Exportar Informe</button>
+    </div>
+  </div>
+  <div class="progress-bar-container">
+    <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+  </div>
+</header>
+
+<!-- STEP NAVIGATION -->
+<div class="main-container">
+  <nav class="step-nav" id="stepNav">
+    <button class="step-tab active" onclick="goToStep(0)">
+      <span class="step-num">1</span> Inicio
+    </button>
+    <button class="step-tab" onclick="goToStep(1)">
+      <span class="step-num">2</span> Perfil
+    </button>
+    <button class="step-tab" onclick="goToStep(2)">
+      <span class="step-num">3</span> Estrategia
+    </button>
+    <button class="step-tab" onclick="goToStep(3)">
+      <span class="step-num">4</span> Datos
+    </button>
+    <button class="step-tab" onclick="goToStep(4)">
+      <span class="step-num">5</span> Tecnología
+    </button>
+    <button class="step-tab" onclick="goToStep(5)">
+      <span class="step-num">6</span> Talento
+    </button>
+    <button class="step-tab" onclick="goToStep(6)">
+      <span class="step-num">7</span> Gobernanza
+    </button>
+    <button class="step-tab" onclick="goToStep(7)">
+      <span class="step-num">8</span> Operaciones
+    </button>
+    <button class="step-tab" onclick="goToStep(8)">
+      <span class="step-num">9</span> Inversión
+    </button>
+    <button class="step-tab" onclick="goToStep(9)">
+      <span class="step-num">✦</span> Resultados
+    </button>
+  </nav>
+
+  <!-- ====== STEP 0: WELCOME ====== -->
+  <div class="section active" id="step0">
+    <div class="welcome-hero">
+      <h2>Diagnóstico de Madurez en<br>Inteligencia Artificial</h2>
+      <p>Una evaluación integral de 360° del estado actual de adopción, capacidades y preparación en IA de su organización o departamento.</p>
+      <div class="welcome-features">
+        <div class="welcome-feat">
+          <div class="feat-icon">🔬</div>
+          <h4>6 Dimensiones de Análisis</h4>
+          <p>Estrategia, Datos, Tecnología, Talento, Gobernanza y Operaciones evaluados en profundidad.</p>
+        </div>
+        <div class="welcome-feat">
+          <div class="feat-icon">📊</div>
+          <h4>Análisis Multi-Formato</h4>
+          <p>Cuestionarios, matrices de capacidad, indicadores financieros y evaluación de riesgos.</p>
+        </div>
+        <div class="welcome-feat">
+          <div class="feat-icon">🎯</div>
+          <h4>Plan de Acción</h4>
+          <p>Recomendaciones priorizadas, benchmarking sectorial e informe exportable.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,51,141,0.1); color:var(--kpmg-blue);">⚙️</div>
+        <div>
+          <h3>Configuración del Diagnóstico</h3>
+          <p>Seleccione el alcance de la evaluación</p>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Alcance de evaluación <span class="required">*</span></label>
+          <select id="evalScope">
+            <option value="">— Seleccionar —</option>
+            <option value="company">Toda la organización</option>
+            <option value="department">Departamento / Área específica</option>
+            <option value="unit">Unidad de negocio</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">¿Quién completa esta evaluación? <span class="required">*</span></label>
+          <select id="evalRole">
+            <option value="">— Seleccionar —</option>
+            <option value="ceo">CEO / Director General</option>
+            <option value="cto">CTO / CIO / CDO</option>
+            <option value="director">Director de Área / VP</option>
+            <option value="manager">Manager / Responsable</option>
+            <option value="consultant">Consultor externo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <div></div>
+      <button class="btn-primary" onclick="nextStep()">Comenzar diagnóstico →</button>
+    </div>
+  </div>
+
+  <!-- ====== STEP 1: COMPANY PROFILE ====== -->
+  <div class="section" id="step1">
+    <div class="section-intro">
+      <h2>Perfil de la Organización</h2>
+      <p>Datos clave para contextualizar los resultados y comparar con benchmarks del sector.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,51,141,0.1); color:var(--kpmg-blue);">🏢</div>
+        <div>
+          <h3>Información General</h3>
+          <p>Datos básicos de la organización</p>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombre de la organización <span class="required">*</span></label>
+          <input type="text" id="orgName" placeholder="Ej: Acme Corporation">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Departamento evaluado <span class="form-sublabel">(si aplica)</span></label>
+          <input type="text" id="orgDept" placeholder="Ej: Dirección Comercial">
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label class="form-label">Sector / Industria <span class="required">*</span></label>
+          <select id="orgSector">
+            <option value="">— Seleccionar —</option>
+            <option value="pharma">Farmacéutico / Salud</option>
+            <option value="finance">Banca / Finanzas / Seguros</option>
+            <option value="retail">Retail / Consumo</option>
+            <option value="manufacturing">Industria / Manufactura</option>
+            <option value="tech">Tecnología / Telecomunicaciones</option>
+            <option value="energy">Energía / Utilities</option>
+            <option value="logistics">Logística / Transporte</option>
+            <option value="services">Servicios profesionales</option>
+            <option value="public">Sector público / Administración</option>
+            <option value="education">Educación</option>
+            <option value="other">Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nº empleados (aprox.)</label>
+          <select id="orgSize">
+            <option value="">— Seleccionar —</option>
+            <option value="micro">1 - 50</option>
+            <option value="small">51 - 250</option>
+            <option value="medium">251 - 1.000</option>
+            <option value="large">1.001 - 10.000</option>
+            <option value="enterprise">Más de 10.000</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Facturación anual</label>
+          <select id="orgRevenue">
+            <option value="">— Seleccionar —</option>
+            <option value="s">< 10M €</option>
+            <option value="m">10M - 100M €</option>
+            <option value="l">100M - 1.000M €</option>
+            <option value="xl">> 1.000M €</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">País principal de operación</label>
+          <input type="text" id="orgCountry" placeholder="Ej: España" value="España">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ámbito geográfico</label>
+          <select id="orgGeo">
+            <option value="">— Seleccionar —</option>
+            <option value="local">Local / Nacional</option>
+            <option value="regional">Regional (ej: Europa)</option>
+            <option value="global">Global / Multinacional</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,163,224,0.1); color:var(--kpmg-cyan);">📈</div>
+        <div>
+          <h3>Contexto Competitivo</h3>
+          <p>Nivel de presión digital y competitiva del sector</p>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Cómo es la presión competitiva en cuanto a adopción digital/IA en su sector?</label>
+        <div class="rating-scale" data-field="compPressure">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Muy baja</span><span>Muy alta</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Cuántos competidores directos están invirtiendo activamente en IA?</label>
+        <div class="rating-scale" data-field="compAdoption">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Ninguno</span><span>Todos</span></div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="prevStep()">← Anterior</button>
+      <button class="btn-primary" onclick="nextStep()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ====== STEP 2: STRATEGY ====== -->
+  <div class="section" id="step2">
+    <div class="section-intro">
+      <h2>1. Estrategia e IA</h2>
+      <p>Evaluamos la visión estratégica, el liderazgo y la alineación de la IA con los objetivos de negocio.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,51,141,0.1); color:var(--kpmg-blue);">🎯</div>
+        <div>
+          <h3>Visión y Liderazgo</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Existe una estrategia formal de IA aprobada por la dirección?</label>
+        <div class="toggle-group" data-field="stratFormal">
+          <button class="toggle-btn" data-value="0">No existe</button>
+          <button class="toggle-btn" data-value="1">En desarrollo</button>
+          <button class="toggle-btn" data-value="2">Existe informal</button>
+          <button class="toggle-btn" data-value="3">Sí, formalizada</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nivel de implicación del C-Suite / Alta Dirección en iniciativas de IA</label>
+        <div class="rating-scale" data-field="stratCSuite">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Nula</span><span>Muy activa (sponsor directo)</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Existe un responsable claro de la estrategia de IA (Chief AI Officer, CDO, etc.)?</label>
+        <div class="toggle-group" data-field="stratOwner">
+          <button class="toggle-btn" data-value="0">No</button>
+          <button class="toggle-btn" data-value="1">En proceso</button>
+          <button class="toggle-btn" data-value="2">Sí, parcialmente</button>
+          <button class="toggle-btn" data-value="3">Sí, dedicado</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿La estrategia de IA está alineada con los KPIs de negocio?</label>
+        <div class="rating-scale" data-field="stratAlignment">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Sin alineación</span><span>Completamente alineada</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,51,141,0.1); color:var(--kpmg-blue);">🗺️</div>
+        <div>
+          <h3>Roadmap y Ambición</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Existe un roadmap de IA con hitos definidos a 12-24 meses?</label>
+        <div class="toggle-group" data-field="stratRoadmap">
+          <button class="toggle-btn" data-value="0">No</button>
+          <button class="toggle-btn" data-value="1">Ideas sueltas</button>
+          <button class="toggle-btn" data-value="2">Borrador</button>
+          <button class="toggle-btn" data-value="3">Sí, detallado</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Cuál es el principal objetivo estratégico de la IA?</label>
+        <div class="chip-group" data-field="stratObjective" data-multi="true">
+          <button class="chip" data-value="efficiency">Eficiencia operativa</button>
+          <button class="chip" data-value="cx">Experiencia de cliente</button>
+          <button class="chip" data-value="revenue">Nuevos ingresos</button>
+          <button class="chip" data-value="innovation">Innovación producto</button>
+          <button class="chip" data-value="risk">Gestión de riesgos</button>
+          <button class="chip" data-value="decision">Toma de decisiones</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nivel de ambición en IA a 3 años vista</label>
+        <div class="rating-scale" data-field="stratAmbition">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Explorar</span><span>Ser líder del sector</span></div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="prevStep()">← Anterior</button>
+      <button class="btn-primary" onclick="nextStep()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ====== STEP 3: DATA ====== -->
+  <div class="section" id="step3">
+    <div class="section-intro">
+      <h2>2. Datos e Infraestructura</h2>
+      <p>La calidad, accesibilidad y gobernanza de los datos es el pilar fundamental para cualquier iniciativa de IA.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,163,224,0.1); color:var(--kpmg-cyan);">🗄️</div>
+        <div>
+          <h3>Calidad y Accesibilidad de Datos</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Existe un catálogo de datos centralizado y actualizado?</label>
+        <div class="toggle-group" data-field="dataCatalog">
+          <button class="toggle-btn" data-value="0">No</button>
+          <button class="toggle-btn" data-value="1">Parcial</button>
+          <button class="toggle-btn" data-value="2">Sí, básico</button>
+          <button class="toggle-btn" data-value="3">Sí, completo</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Calidad general de los datos (completitud, consistencia, actualización)</label>
+        <div class="rating-scale" data-field="dataQuality">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Muy pobre</span><span>Excelente</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Los datos están accesibles para los equipos que los necesitan (sin silos)?</label>
+        <div class="rating-scale" data-field="dataAccess">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Completamente aislados</span><span>Totalmente accesibles</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Qué porcentaje de datos están estructurados y listos para análisis?</label>
+        <div class="slider-container">
+          <input type="range" id="dataStructured" min="0" max="100" value="30" oninput="updateSlider(this)">
+          <div class="slider-value">30%</div>
+          <div class="slider-labels"><span>0%</span><span>100%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,163,224,0.1); color:var(--kpmg-cyan);">☁️</div>
+        <div>
+          <h3>Infraestructura Tecnológica</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nivel de adopción cloud</label>
+        <div class="toggle-group" data-field="dataCloud">
+          <button class="toggle-btn" data-value="0">On-premise</button>
+          <button class="toggle-btn" data-value="1">Híbrido básico</button>
+          <button class="toggle-btn" data-value="2">Cloud-first</button>
+          <button class="toggle-btn" data-value="3">Cloud-native</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Disponen de un data lake o data warehouse moderno?</label>
+        <div class="toggle-group" data-field="dataLake">
+          <button class="toggle-btn" data-value="0">No</button>
+          <button class="toggle-btn" data-value="1">En planificación</button>
+          <button class="toggle-btn" data-value="2">Sí, básico</button>
+          <button class="toggle-btn" data-value="3">Sí, maduro</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Capacidad de procesamiento para cargas de IA/ML (GPUs, clusters, etc.)</label>
+        <div class="rating-scale" data-field="dataCompute">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Inexistente</span><span>A la vanguardia</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fuentes de datos que utilizan (seleccionar todas las que apliquen)</label>
+        <div class="chip-group" data-field="dataSources" data-multi="true">
+          <button class="chip" data-value="internal">Datos internos (ERP, CRM)</button>
+          <button class="chip" data-value="web">Datos web / digitales</button>
+          <button class="chip" data-value="iot">IoT / Sensores</button>
+          <button class="chip" data-value="social">Redes sociales</button>
+          <button class="chip" data-value="thirdparty">Datos de terceros</button>
+          <button class="chip" data-value="opendata">Open Data público</button>
+          <button class="chip" data-value="unstructured">Docs no estructurados</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="prevStep()">← Anterior</button>
+      <button class="btn-primary" onclick="nextStep()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ====== STEP 4: TECHNOLOGY ====== -->
+  <div class="section" id="step4">
+    <div class="section-intro">
+      <h2>3. Tecnología y Herramientas de IA</h2>
+      <p>Evaluamos las capacidades técnicas, herramientas en uso y nivel de sofisticación tecnológica.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(123,97,255,0.1); color:var(--accent);">🤖</div>
+        <div>
+          <h3>Capacidades Actuales de IA</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Número de proyectos/casos de uso de IA activos actualmente</label>
+        <div class="toggle-group" data-field="techProjects">
+          <button class="toggle-btn" data-value="0">Ninguno</button>
+          <button class="toggle-btn" data-value="1">1-3 pilotos</button>
+          <button class="toggle-btn" data-value="2">4-10 proyectos</button>
+          <button class="toggle-btn" data-value="3">> 10 en producción</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipos de IA que están utilizando (seleccionar)</label>
+        <div class="chip-group" data-field="techTypes" data-multi="true">
+          <button class="chip" data-value="rpa">RPA / Automatización</button>
+          <button class="chip" data-value="ml">Machine Learning</button>
+          <button class="chip" data-value="nlp">NLP / Procesamiento de texto</button>
+          <button class="chip" data-value="cv">Computer Vision</button>
+          <button class="chip" data-value="genai">IA Generativa (LLMs)</button>
+          <button class="chip" data-value="predictive">Análisis predictivo</button>
+          <button class="chip" data-value="recommendation">Sistemas de recomendación</button>
+          <button class="chip" data-value="chatbot">Chatbots / Asistentes</button>
+          <button class="chip" data-value="none">Ninguno todavía</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Matriz de Madurez Técnica</label>
+        <span class="form-sublabel">Evalúe cada capacidad según el nivel actual</span>
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Capacidad</th>
+              <th>Inexistente</th>
+              <th>Experimental</th>
+              <th>En desarrollo</th>
+              <th>Operativo</th>
+              <th>Optimizado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>MLOps / DevOps para IA</td>
+              <td><input type="radio" name="mat_mlops" value="1"></td>
+              <td><input type="radio" name="mat_mlops" value="2"></td>
+              <td><input type="radio" name="mat_mlops" value="3"></td>
+              <td><input type="radio" name="mat_mlops" value="4"></td>
+              <td><input type="radio" name="mat_mlops" value="5"></td>
+            </tr>
+            <tr>
+              <td>Monitorización de modelos</td>
+              <td><input type="radio" name="mat_monitor" value="1"></td>
+              <td><input type="radio" name="mat_monitor" value="2"></td>
+              <td><input type="radio" name="mat_monitor" value="3"></td>
+              <td><input type="radio" name="mat_monitor" value="4"></td>
+              <td><input type="radio" name="mat_monitor" value="5"></td>
+            </tr>
+            <tr>
+              <td>Integración IA en procesos</td>
+              <td><input type="radio" name="mat_integration" value="1"></td>
+              <td><input type="radio" name="mat_integration" value="2"></td>
+              <td><input type="radio" name="mat_integration" value="3"></td>
+              <td><input type="radio" name="mat_integration" value="4"></td>
+              <td><input type="radio" name="mat_integration" value="5"></td>
+            </tr>
+            <tr>
+              <td>Gestión de modelos (registry)</td>
+              <td><input type="radio" name="mat_registry" value="1"></td>
+              <td><input type="radio" name="mat_registry" value="2"></td>
+              <td><input type="radio" name="mat_registry" value="3"></td>
+              <td><input type="radio" name="mat_registry" value="4"></td>
+              <td><input type="radio" name="mat_registry" value="5"></td>
+            </tr>
+            <tr>
+              <td>Testing/QA de modelos</td>
+              <td><input type="radio" name="mat_testing" value="1"></td>
+              <td><input type="radio" name="mat_testing" value="2"></td>
+              <td><input type="radio" name="mat_testing" value="3"></td>
+              <td><input type="radio" name="mat_testing" value="4"></td>
+              <td><input type="radio" name="mat_testing" value="5"></td>
+            </tr>
+            <tr>
+              <td>Seguridad y privacidad IA</td>
+              <td><input type="radio" name="mat_security" value="1"></td>
+              <td><input type="radio" name="mat_security" value="2"></td>
+              <td><input type="radio" name="mat_security" value="3"></td>
+              <td><input type="radio" name="mat_security" value="4"></td>
+              <td><input type="radio" name="mat_security" value="5"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(123,97,255,0.1); color:var(--accent);">🔧</div>
+        <div>
+          <h3>Stack Tecnológico</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Plataformas de IA/ML en uso (seleccionar)</label>
+        <div class="chip-group" data-field="techPlatforms" data-multi="true">
+          <button class="chip" data-value="azure">Azure AI</button>
+          <button class="chip" data-value="aws">AWS SageMaker</button>
+          <button class="chip" data-value="gcp">Google Cloud AI</button>
+          <button class="chip" data-value="databricks">Databricks</button>
+          <button class="chip" data-value="openai">OpenAI / ChatGPT</button>
+          <button class="chip" data-value="hf">Hugging Face</button>
+          <button class="chip" data-value="custom">Desarrollo propio</button>
+          <button class="chip" data-value="none">Ninguna</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Están usando IA Generativa en producción?</label>
+        <div class="toggle-group" data-field="techGenAI">
+          <button class="toggle-btn" data-value="0">No</button>
+          <button class="toggle-btn" data-value="1">Experimentando</button>
+          <button class="toggle-btn" data-value="2">Pilotos</button>
+          <button class="toggle-btn" data-value="3">En producción</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nivel de automatización de procesos con IA</label>
+        <div class="slider-container">
+          <input type="range" id="techAutomation" min="0" max="100" value="15" oninput="updateSlider(this)">
+          <div class="slider-value">15%</div>
+          <div class="slider-labels"><span>0% (todo manual)</span><span>100% (totalmente automatizado)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="prevStep()">← Anterior</button>
+      <button class="btn-primary" onclick="nextStep()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ====== STEP 5: TALENT ====== -->
+  <div class="section" id="step5">
+    <div class="section-intro">
+      <h2>4. Talento y Cultura</h2>
+      <p>El capital humano y la cultura organizacional determinan el éxito real de cualquier transformación con IA.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,168,112,0.1); color:var(--success);">👥</div>
+        <div>
+          <h3>Equipo y Capacidades</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Cuántas personas con perfil técnico de IA/ML hay en la organización?</label>
+        <div class="toggle-group" data-field="talentAI">
+          <button class="toggle-btn" data-value="0">Ninguna</button>
+          <button class="toggle-btn" data-value="1">1-5 personas</button>
+          <button class="toggle-btn" data-value="2">6-20 personas</button>
+          <button class="toggle-btn" data-value="3">> 20 personas</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Existe un equipo dedicado / Centro de Excelencia de IA?</label>
+        <div class="toggle-group" data-field="talentCoE">
+          <button class="toggle-btn" data-value="0">No</button>
+          <button class="toggle-btn" data-value="1">En planificación</button>
+          <button class="toggle-btn" data-value="2">Sí, incipiente</button>
+          <button class="toggle-btn" data-value="3">Sí, consolidado</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nivel de alfabetización digital/IA del empleado promedio</label>
+        <div class="rating-scale" data-field="talentLiteracy">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Muy bajo</span><span>Muy alto</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Qué % de empleados han recibido formación sobre IA en los últimos 12 meses?</label>
+        <div class="slider-container">
+          <input type="range" id="talentTraining" min="0" max="100" value="10" oninput="updateSlider(this)">
+          <div class="slider-value">10%</div>
+          <div class="slider-labels"><span>0%</span><span>100%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,168,112,0.1); color:var(--success);">🧠</div>
+        <div>
+          <h3>Cultura e Innovación</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nivel de resistencia al cambio respecto a la IA en la organización</label>
+        <div class="rating-scale" data-field="talentResistance">
+          <button class="rs-option" data-value="5">1</button>
+          <button class="rs-option" data-value="4">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="2">4</button>
+          <button class="rs-option" data-value="1">5</button>
+        </div>
+        <div class="scale-labels"><span>Muy alta resistencia</span><span>Entusiasmo total</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Existe un programa formal de gestión del cambio para la adopción de IA?</label>
+        <div class="toggle-group" data-field="talentChange">
+          <button class="toggle-btn" data-value="0">No</button>
+          <button class="toggle-btn" data-value="1">Informal</button>
+          <button class="toggle-btn" data-value="2">Sí, básico</button>
+          <button class="toggle-btn" data-value="3">Sí, completo</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Se fomenta la experimentación con IA (tiempo, recursos, tolerancia al error)?</label>
+        <div class="rating-scale" data-field="talentExperiment">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Nada</span><span>Cultura de innovación</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Se recurre a partners/consultoras externas para capacidades de IA?</label>
+        <div class="toggle-group" data-field="talentExternal">
+          <button class="toggle-btn" data-value="0">No</button>
+          <button class="toggle-btn" data-value="1">Puntualmente</button>
+          <button class="toggle-btn" data-value="2">Regularmente</button>
+          <button class="toggle-btn" data-value="3">Estratégicamente</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="prevStep()">← Anterior</button>
+      <button class="btn-primary" onclick="nextStep()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ====== STEP 6: GOVERNANCE ====== -->
+  <div class="section" id="step6">
+    <div class="section-intro">
+      <h2>5. Gobernanza y Ética</h2>
+      <p>Marco normativo, cumplimiento regulatorio y principios éticos en el uso de la IA.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(245,166,35,0.1); color:var(--warning);">⚖️</div>
+        <div>
+          <h3>Marco de Gobernanza</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Existe una política formal de uso de IA en la organización?</label>
+        <div class="toggle-group" data-field="govPolicy">
+          <button class="toggle-btn" data-value="0">No</button>
+          <button class="toggle-btn" data-value="1">En desarrollo</button>
+          <button class="toggle-btn" data-value="2">Sí, básica</button>
+          <button class="toggle-btn" data-value="3">Sí, completa</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nivel de preparación para el EU AI Act (Reglamento Europeo de IA)</label>
+        <div class="rating-scale" data-field="govEUAct">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>No lo conozco</span><span>Plenamente preparados</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Se realizan evaluaciones de riesgo / impacto antes de desplegar modelos de IA?</label>
+        <div class="toggle-group" data-field="govRiskAssess">
+          <button class="toggle-btn" data-value="0">Nunca</button>
+          <button class="toggle-btn" data-value="1">A veces</button>
+          <button class="toggle-btn" data-value="2">Casi siempre</button>
+          <button class="toggle-btn" data-value="3">Siempre (proceso formal)</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Existe un comité o board de ética/gobernanza de IA?</label>
+        <div class="toggle-group" data-field="govBoard">
+          <button class="toggle-btn" data-value="0">No</button>
+          <button class="toggle-btn" data-value="1">En planificación</button>
+          <button class="toggle-btn" data-value="2">Sí, informal</button>
+          <button class="toggle-btn" data-value="3">Sí, establecido</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(245,166,35,0.1); color:var(--warning);">🔒</div>
+        <div>
+          <h3>Privacidad, Seguridad y Ética</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Aspectos que tienen cubiertos (seleccionar)</label>
+        <div class="chip-group" data-field="govAspects" data-multi="true">
+          <button class="chip" data-value="privacy">Privacidad de datos (RGPD)</button>
+          <button class="chip" data-value="bias">Control de sesgos</button>
+          <button class="chip" data-value="explainability">Explicabilidad de modelos</button>
+          <button class="chip" data-value="audit">Auditoría de algoritmos</button>
+          <button class="chip" data-value="consent">Consentimiento informado</button>
+          <button class="chip" data-value="transparency">Transparencia al usuario</button>
+          <button class="chip" data-value="ip">Propiedad intelectual IA</button>
+          <button class="chip" data-value="none">Ninguno</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nivel de documentación de los modelos de IA en uso (model cards, lineage, etc.)</label>
+        <div class="rating-scale" data-field="govDocumentation">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Sin documentar</span><span>Todo documentado</span></div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="prevStep()">← Anterior</button>
+      <button class="btn-primary" onclick="nextStep()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ====== STEP 7: OPERATIONS ====== -->
+  <div class="section" id="step7">
+    <div class="section-intro">
+      <h2>6. Operaciones e Impacto</h2>
+      <p>Resultados tangibles de la IA, métricas de impacto y escalabilidad de las soluciones.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(229,56,59,0.1); color:var(--danger);">⚡</div>
+        <div>
+          <h3>Impacto y Resultados</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Cuántos proyectos de IA han pasado de piloto a producción con éxito?</label>
+        <div class="toggle-group" data-field="opsProduction">
+          <button class="toggle-btn" data-value="0">Ninguno</button>
+          <button class="toggle-btn" data-value="1">1-2</button>
+          <button class="toggle-btn" data-value="2">3-5</button>
+          <button class="toggle-btn" data-value="3">> 5</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Se mide el ROI de los proyectos de IA de forma sistemática?</label>
+        <div class="toggle-group" data-field="opsROI">
+          <button class="toggle-btn" data-value="0">No</button>
+          <button class="toggle-btn" data-value="1">Informalmente</button>
+          <button class="toggle-btn" data-value="2">Sí, algunos</button>
+          <button class="toggle-btn" data-value="3">Sí, todos</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Impacto estimado de la IA en eficiencia operativa</label>
+        <div class="rating-scale" data-field="opsEfficiency">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Sin impacto</span><span>Transformador</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tiempo promedio de un proyecto de IA (de idea a producción)</label>
+        <div class="toggle-group" data-field="opsTimeline">
+          <button class="toggle-btn" data-value="0">No han completado</button>
+          <button class="toggle-btn" data-value="1">> 12 meses</button>
+          <button class="toggle-btn" data-value="2">6-12 meses</button>
+          <button class="toggle-btn" data-value="3">< 6 meses</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(229,56,59,0.1); color:var(--danger);">📐</div>
+        <div>
+          <h3>Escalabilidad y Procesos</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Tienen un proceso estandarizado para desarrollar y desplegar proyectos de IA?</label>
+        <div class="toggle-group" data-field="opsProcess">
+          <button class="toggle-btn" data-value="0">No</button>
+          <button class="toggle-btn" data-value="1">Ad-hoc</button>
+          <button class="toggle-btn" data-value="2">Parcialmente</button>
+          <button class="toggle-btn" data-value="3">Sí, estandarizado</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Capacidad de escalar soluciones de IA a toda la organización</label>
+        <div class="rating-scale" data-field="opsScale">
+          <button class="rs-option" data-value="1">1</button>
+          <button class="rs-option" data-value="2">2</button>
+          <button class="rs-option" data-value="3">3</button>
+          <button class="rs-option" data-value="4">4</button>
+          <button class="rs-option" data-value="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Imposible hoy</span><span>Totalmente escalable</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Áreas con mayor impacto de IA actual (seleccionar)</label>
+        <div class="chip-group" data-field="opsAreas" data-multi="true">
+          <button class="chip" data-value="sales">Ventas / Comercial</button>
+          <button class="chip" data-value="marketing">Marketing</button>
+          <button class="chip" data-value="ops">Operaciones / Supply Chain</button>
+          <button class="chip" data-value="finance">Finanzas</button>
+          <button class="chip" data-value="hr">RRHH</button>
+          <button class="chip" data-value="rd">I+D / Producto</button>
+          <button class="chip" data-value="cx">Atención al cliente</button>
+          <button class="chip" data-value="it">IT / Tecnología</button>
+          <button class="chip" data-value="none">Ninguna todavía</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="prevStep()">← Anterior</button>
+      <button class="btn-primary" onclick="nextStep()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ====== STEP 8: INVESTMENT ====== -->
+  <div class="section" id="step8">
+    <div class="section-intro">
+      <h2>Inversión y Recursos</h2>
+      <p>Análisis de la inversión actual y prevista en IA, así como la distribución de recursos.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(123,97,255,0.1); color:var(--accent);">💰</div>
+        <div>
+          <h3>Inversión en IA</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Qué porcentaje del presupuesto TI se dedica a IA?</label>
+        <div class="slider-container">
+          <input type="range" id="investPercent" min="0" max="50" value="5" oninput="updateSlider(this, '%')">
+          <div class="slider-value">5%</div>
+          <div class="slider-labels"><span>0%</span><span>50%</span></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tendencia de inversión en IA para los próximos 12 meses</label>
+        <div class="toggle-group" data-field="investTrend">
+          <button class="toggle-btn" data-value="0">Reducir</button>
+          <button class="toggle-btn" data-value="1">Mantener</button>
+          <button class="toggle-btn" data-value="2">Incrementar 10-30%</button>
+          <button class="toggle-btn" data-value="3">Incrementar > 30%</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Distribución de la inversión en IA (seleccionar top 3)</label>
+        <div class="chip-group" data-field="investAllocation" data-multi="true">
+          <button class="chip" data-value="talent">Contratación talento</button>
+          <button class="chip" data-value="training">Formación / Upskilling</button>
+          <button class="chip" data-value="infra">Infraestructura / Cloud</button>
+          <button class="chip" data-value="tools">Herramientas / Licencias</button>
+          <button class="chip" data-value="consulting">Consultoría externa</button>
+          <button class="chip" data-value="rd">I+D interno</button>
+          <button class="chip" data-value="data">Datos / Data Engineering</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(123,97,255,0.1); color:var(--accent);">🚧</div>
+        <div>
+          <h3>Barreras y Desafíos</h3>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Principales barreras para la adopción de IA (seleccionar todas las que apliquen)</label>
+        <div class="chip-group" data-field="investBarriers" data-multi="true">
+          <button class="chip" data-value="budget">Presupuesto limitado</button>
+          <button class="chip" data-value="talent">Falta de talento</button>
+          <button class="chip" data-value="data">Calidad de datos</button>
+          <button class="chip" data-value="culture">Resistencia cultural</button>
+          <button class="chip" data-value="regulation">Incertidumbre regulatoria</button>
+          <button class="chip" data-value="strategy">Falta de estrategia clara</button>
+          <button class="chip" data-value="leadership">Falta de apoyo directivo</button>
+          <button class="chip" data-value="legacy">Sistemas legacy</button>
+          <button class="chip" data-value="security">Preocupaciones de seguridad</button>
+          <button class="chip" data-value="roi">Dificultad demostrar ROI</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Comentarios adicionales o contexto relevante</label>
+        <textarea id="investComments" placeholder="Cualquier información adicional que considere relevante para el diagnóstico..."></textarea>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="prevStep()">← Anterior</button>
+      <button class="btn-primary" onclick="generateResults()">🔬 Generar Diagnóstico</button>
+    </div>
+  </div>
+
+  <!-- ====== STEP 9: RESULTS ====== -->
+  <div class="section" id="step9">
+    <div id="generatingView" class="generating">
+      <div class="spinner"></div>
+      <h3 style="font-family:'Fraunces',serif; font-size:22px; margin-bottom:8px;">Analizando datos...</h3>
+      <p style="color:var(--text-muted);">Calculando puntuaciones, benchmarks y recomendaciones.</p>
+    </div>
+
+    <div id="resultsView" style="display:none;">
+      <!-- Score Hero -->
+      <div class="score-hero" id="scoreHero">
+        <h2 id="resultOrgName"></h2>
+        <div class="score-big" id="totalScore">0<span>/100</span></div>
+        <div class="maturity-label" id="maturityLabel"></div>
+        <p class="score-context" id="maturityDesc"></p>
+      </div>
+
+      <!-- Dimension Scores -->
+      <div class="dim-scores" id="dimScores"></div>
+
+      <!-- Radar + Benchmark Row -->
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px;">
+        <div class="card" style="margin:0;">
+          <div class="card-header">
+            <div class="card-icon" style="background:rgba(0,51,141,0.1); color:var(--kpmg-blue);">📡</div>
+            <div><h3>Mapa de Madurez</h3><p>Visión 360° de las 6 dimensiones</p></div>
+          </div>
+          <div class="radar-container">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div class="card-header">
+            <div class="card-icon" style="background:rgba(0,163,224,0.1); color:var(--kpmg-cyan);">📊</div>
+            <div><h3>Benchmark Sectorial</h3><p>Comparativa con la media de su sector</p></div>
+          </div>
+          <div id="benchmarkTable"></div>
+        </div>
+      </div>
+
+      <!-- Risk Analysis -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(229,56,59,0.1); color:var(--danger);">⚠️</div>
+          <div><h3>Análisis de Riesgos</h3><p>Principales riesgos identificados en la adopción de IA</p></div>
+        </div>
+        <div class="risk-grid" id="riskGrid"></div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(0,168,112,0.1); color:var(--success);">🎯</div>
+          <div><h3>Plan de Acción Recomendado</h3><p>Iniciativas priorizadas por impacto y urgencia</p></div>
+        </div>
+        <div id="recommendations"></div>
+      </div>
+
+      <!-- Investment Readiness -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(123,97,255,0.1); color:var(--accent);">💡</div>
+          <div><h3>Índice de Preparación por Área</h3><p>Nivel de preparación para escalar IA en cada área</p></div>
+        </div>
+        <div id="readinessChart"></div>
+      </div>
+
+      <!-- Maturity Roadmap -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(0,51,141,0.1); color:var(--kpmg-blue);">🗺️</div>
+          <div><h3>Hoja de Ruta Sugerida</h3><p>Próximos pasos recomendados a 6, 12 y 18 meses</p></div>
+        </div>
+        <div id="roadmap"></div>
+      </div>
+
+      <div class="btn-group" style="border:none; padding:0;">
+        <button class="btn-secondary" onclick="goToStep(0)">← Volver al inicio</button>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-secondary" onclick="window.print()">🖨️ Imprimir</button>
+          <button class="btn-primary" onclick="exportReport()">↓ Exportar informe PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ========== STATE MANAGEMENT ==========
+let currentStep = 0;
+const totalSteps = 10;
+const data = {};
+
+// ========== NAVIGATION ==========
+function goToStep(step) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(`step${step}`).classList.add('active');
+  
+  document.querySelectorAll('.step-tab').forEach((tab, i) => {
+    tab.classList.remove('active');
+    if (i < step) tab.classList.add('completed');
+    else tab.classList.remove('completed');
+    if (i === step) tab.classList.add('active');
+  });
+  
+  currentStep = step;
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextStep() {
+  if (currentStep < totalSteps - 1) goToStep(currentStep + 1);
+}
+
+function prevStep() {
+  if (currentStep > 0) goToStep(currentStep - 1);
+}
+
+function updateProgress() {
+  const pct = (currentStep / (totalSteps - 1)) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ========== INTERACTIVE ELEMENTS ==========
+// Rating scales
+document.querySelectorAll('.rating-scale').forEach(scale => {
+  scale.querySelectorAll('.rs-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      scale.querySelectorAll('.rs-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      data[scale.dataset.field] = parseInt(opt.dataset.value);
+    });
+  });
+});
+
+// Toggle groups
+document.querySelectorAll('.toggle-group').forEach(group => {
+  group.querySelectorAll('.toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      data[group.dataset.field] = parseInt(btn.dataset.value);
+    });
+  });
+});
+
+// Chip groups
+document.querySelectorAll('.chip-group').forEach(group => {
+  group.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      if (group.dataset.multi === 'true') {
+        chip.classList.toggle('selected');
+        const selected = [...group.querySelectorAll('.chip.selected')].map(c => c.dataset.value);
+        data[group.dataset.field] = selected;
+      } else {
+        group.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        data[group.dataset.field] = chip.dataset.value;
+      }
+    });
+  });
+});
+
+// Sliders
+function updateSlider(el, suffix = '%') {
+  el.parentElement.querySelector('.slider-value').textContent = el.value + suffix;
+}
+
+// ========== SCORING ENGINE ==========
+function calculateScores() {
+  const scores = {};
+  
+  // 1. STRATEGY (max ~23 weighted points → normalize to 100)
+  const stratRaw = (
+    (data.stratFormal || 0) * 3 +
+    (data.stratCSuite || 0) * 2.5 +
+    (data.stratOwner || 0) * 2 +
+    (data.stratAlignment || 0) * 2.5 +
+    (data.stratRoadmap || 0) * 2 +
+    (data.stratAmbition || 0) * 1.5 +
+    ((data.stratObjective?.length || 0) > 2 ? 3 : (data.stratObjective?.length || 0))
+  );
+  scores.strategy = Math.min(100, Math.round((stratRaw / 27) * 100));
+  
+  // 2. DATA (max ~22 → normalize)
+  const structPct = parseInt(document.getElementById('dataStructured')?.value || 30);
+  const dataRaw = (
+    (data.dataCatalog || 0) * 2.5 +
+    (data.dataQuality || 0) * 3 +
+    (data.dataAccess || 0) * 2.5 +
+    (structPct / 100) * 5 +
+    (data.dataCloud || 0) * 2 +
+    (data.dataLake || 0) * 2 +
+    (data.dataCompute || 0) * 2 +
+    Math.min((data.dataSources?.length || 0) * 0.7, 3.5)
+  );
+  scores.data = Math.min(100, Math.round((dataRaw / 26) * 100));
+  
+  // 3. TECHNOLOGY
+  const matrixFields = ['mat_mlops','mat_monitor','mat_integration','mat_registry','mat_testing','mat_security'];
+  let matrixSum = 0, matrixCount = 0;
+  matrixFields.forEach(f => {
+    const el = document.querySelector(`input[name="${f}"]:checked`);
+    if (el) { matrixSum += parseInt(el.value); matrixCount++; }
+  });
+  const matrixAvg = matrixCount > 0 ? matrixSum / matrixCount : 1;
+  const autoPct = parseInt(document.getElementById('techAutomation')?.value || 15);
+  
+  const techRaw = (
+    (data.techProjects || 0) * 3 +
+    Math.min((data.techTypes?.length || 0) * 1.2, 6) +
+    matrixAvg * 3 +
+    Math.min((data.techPlatforms?.length || 0) * 1, 4) +
+    (data.techGenAI || 0) * 2.5 +
+    (autoPct / 100) * 4
+  );
+  scores.technology = Math.min(100, Math.round((techRaw / 30) * 100));
+  
+  // 4. TALENT
+  const trainPct = parseInt(document.getElementById('talentTraining')?.value || 10);
+  const talentRaw = (
+    (data.talentAI || 0) * 3 +
+    (data.talentCoE || 0) * 2.5 +
+    (data.talentLiteracy || 0) * 2.5 +
+    (trainPct / 100) * 4 +
+    (data.talentResistance || 0) * 2 +
+    (data.talentChange || 0) * 2 +
+    (data.talentExperiment || 0) * 2 +
+    (data.talentExternal || 0) * 1
+  );
+  scores.talent = Math.min(100, Math.round((talentRaw / 27) * 100));
+  
+  // 5. GOVERNANCE
+  const govRaw = (
+    (data.govPolicy || 0) * 3 +
+    (data.govEUAct || 0) * 2.5 +
+    (data.govRiskAssess || 0) * 2.5 +
+    (data.govBoard || 0) * 2 +
+    Math.min((data.govAspects?.length || 0) * 1.2, 7) +
+    (data.govDocumentation || 0) * 2
+  );
+  scores.governance = Math.min(100, Math.round((govRaw / 24) * 100));
+  
+  // 6. OPERATIONS
+  const opsRaw = (
+    (data.opsProduction || 0) * 3 +
+    (data.opsROI || 0) * 2.5 +
+    (data.opsEfficiency || 0) * 2.5 +
+    (data.opsTimeline || 0) * 2 +
+    (data.opsProcess || 0) * 2.5 +
+    (data.opsScale || 0) * 2.5 +
+    Math.min((data.opsAreas?.length || 0) * 0.8, 4)
+  );
+  scores.operations = Math.min(100, Math.round((opsRaw / 25) * 100));
+  
+  // TOTAL (weighted average)
+  scores.total = Math.round(
+    scores.strategy * 0.20 +
+    scores.data * 0.20 +
+    scores.technology * 0.18 +
+    scores.talent * 0.17 +
+    scores.governance * 0.12 +
+    scores.operations * 0.13
+  );
+  
+  return scores;
+}
+
+function getMaturityLevel(score) {
+  if (score >= 80) return { level: 5, name: 'Visionario', cls: 'maturity-5', desc: 'La organización es líder en IA con capacidades avanzadas, innovación continua y un impacto estratégico medible. Modelo a seguir en el sector.' };
+  if (score >= 60) return { level: 4, name: 'Avanzado', cls: 'maturity-4', desc: 'La IA está integrada en procesos clave con resultados demostrables. Existe una cultura de datos sólida y capacidades técnicas maduras.' };
+  if (score >= 40) return { level: 3, name: 'En Desarrollo', cls: 'maturity-3', desc: 'Hay iniciativas de IA activas con algunos éxitos, pero falta escalar, sistematizar procesos y consolidar la gobernanza.' };
+  if (score >= 20) return { level: 2, name: 'Explorador', cls: 'maturity-2', desc: 'La organización ha comenzado a explorar la IA con pilotos aislados, pero carece de estrategia formal y capacidades técnicas consolidadas.' };
+  return { level: 1, name: 'Inicial', cls: 'maturity-1', desc: 'La organización está en las primeras etapas de concienciación sobre IA. No existen iniciativas formales ni infraestructura preparada.' };
+}
+
+// Sector benchmarks (simulated averages)
+function getSectorBenchmark(sector) {
+  const benchmarks = {
+    pharma: { strategy: 55, data: 50, technology: 48, talent: 45, governance: 52, operations: 42 },
+    finance: { strategy: 60, data: 58, technology: 55, talent: 50, governance: 62, operations: 50 },
+    retail: { strategy: 45, data: 42, technology: 40, talent: 38, governance: 35, operations: 38 },
+    manufacturing: { strategy: 40, data: 38, technology: 42, talent: 35, governance: 32, operations: 40 },
+    tech: { strategy: 65, data: 62, technology: 68, talent: 65, governance: 50, operations: 58 },
+    energy: { strategy: 42, data: 40, technology: 38, talent: 35, governance: 40, operations: 36 },
+    logistics: { strategy: 38, data: 35, technology: 40, talent: 32, governance: 30, operations: 38 },
+    services: { strategy: 48, data: 42, technology: 45, talent: 42, governance: 38, operations: 40 },
+    public: { strategy: 35, data: 30, technology: 28, talent: 28, governance: 40, operations: 25 },
+    education: { strategy: 32, data: 28, technology: 30, talent: 35, governance: 25, operations: 22 },
+    other: { strategy: 42, data: 38, technology: 40, talent: 38, governance: 35, operations: 35 }
+  };
+  return benchmarks[sector] || benchmarks.other;
+}
+
+// ========== GENERATE RESULTS ==========
+function generateResults() {
+  goToStep(9);
+  document.getElementById('generatingView').style.display = 'flex';
+  document.getElementById('resultsView').style.display = 'none';
+  document.getElementById('btnExport').style.display = 'inline-flex';
+  
+  setTimeout(() => {
+    const scores = calculateScores();
+    const maturity = getMaturityLevel(scores.total);
+    const sector = document.getElementById('orgSector')?.value || 'other';
+    const benchmark = getSectorBenchmark(sector);
+    const orgName = document.getElementById('orgName')?.value || 'Organización';
+    const dept = document.getElementById('orgDept')?.value;
+    
+    // Score Hero
+    document.getElementById('resultOrgName').textContent = orgName + (dept ? ` — ${dept}` : '');
+    document.getElementById('totalScore').innerHTML = `${scores.total}<span>/100</span>`;
+    document.getElementById('maturityLabel').textContent = `NIVEL ${maturity.level}: ${maturity.name.toUpperCase()}`;
+    document.getElementById('maturityLabel').className = `maturity-label ${maturity.cls}`;
+    document.getElementById('maturityDesc').textContent = maturity.desc;
+    
+    // Dimension Scores
+    const dims = [
+      { key: 'strategy', name: 'Estrategia', color: 'color-strategy', icon: '🎯' },
+      { key: 'data', name: 'Datos', color: 'color-data', icon: '🗄️' },
+      { key: 'technology', name: 'Tecnología', color: 'color-tech', icon: '🤖' },
+      { key: 'talent', name: 'Talento', color: 'color-talent', icon: '👥' },
+      { key: 'governance', name: 'Gobernanza', color: 'color-governance', icon: '⚖️' },
+      { key: 'operations', name: 'Operaciones', color: 'color-operations', icon: '⚡' }
+    ];
+    
+    let dimHTML = '';
+    dims.forEach(d => {
+      dimHTML += `
+        <div class="dim-card">
+          <h4>${d.icon} ${d.name}</h4>
+          <div class="dim-score-value">${scores[d.key]}<span>/100</span></div>
+          <div class="dim-bar"><div class="dim-bar-fill ${d.color}" style="width:${scores[d.key]}%"></div></div>
+        </div>
+      `;
+    });
+    document.getElementById('dimScores').innerHTML = dimHTML;
+    
+    // Radar Chart
+    const ctx = document.getElementById('radarChart').getContext('2d');
+    if (window.radarChartInstance) window.radarChartInstance.destroy();
+    window.radarChartInstance = new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: ['Estrategia', 'Datos', 'Tecnología', 'Talento', 'Gobernanza', 'Operaciones'],
+        datasets: [
+          {
+            label: orgName,
+            data: [scores.strategy, scores.data, scores.technology, scores.talent, scores.governance, scores.operations],
+            backgroundColor: 'rgba(0,51,141,0.15)',
+            borderColor: '#00338D',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#00338D',
+            pointRadius: 5
+          },
+          {
+            label: 'Media sector',
+            data: [benchmark.strategy, benchmark.data, benchmark.technology, benchmark.talent, benchmark.governance, benchmark.operations],
+            backgroundColor: 'rgba(0,163,224,0.08)',
+            borderColor: '#00A3E0',
+            borderWidth: 1.5,
+            borderDash: [5,5],
+            pointBackgroundColor: '#00A3E0',
+            pointRadius: 3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          r: {
+            beginAtZero: true,
+            max: 100,
+            ticks: { stepSize: 20, font: { size: 10 } },
+            grid: { color: 'rgba(0,0,0,0.06)' },
+            pointLabels: { font: { size: 12, family: 'DM Sans', weight: '600' } }
+          }
+        },
+        plugins: {
+          legend: { position: 'bottom', labels: { font: { family: 'DM Sans', size: 12 }, padding: 20 } }
+        }
+      }
+    });
+    
+    // Benchmark Table
+    let benchHTML = '<table class="bench-table"><thead><tr><th>Dimensión</th><th>Tu puntuación</th><th>Media sector</th><th>Diferencia</th><th>Posición</th></tr></thead><tbody>';
+    dims.forEach(d => {
+      const diff = scores[d.key] - benchmark[d.key];
+      const badge = diff > 5 ? '<span class="bench-badge bench-above">Por encima</span>' : diff < -5 ? '<span class="bench-badge bench-below">Por debajo</span>' : '<span class="bench-badge bench-at">En la media</span>';
+      benchHTML += `<tr><td><strong>${d.icon} ${d.name}</strong></td><td><strong>${scores[d.key]}</strong></td><td>${benchmark[d.key]}</td><td style="color:${diff >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:700;">${diff >= 0 ? '+' : ''}${diff}</td><td>${badge}</td></tr>`;
+    });
+    benchHTML += '</tbody></table>';
+    document.getElementById('benchmarkTable').innerHTML = benchHTML;
+    
+    // Risk Analysis
+    const risks = [];
+    if (scores.governance < 40) risks.push({ level: 'high', title: 'Riesgo regulatorio alto', desc: 'La falta de gobernanza puede generar incumplimientos con el EU AI Act y sanciones significativas.' });
+    if (scores.data < 35) risks.push({ level: 'high', title: 'Cimientos de datos débiles', desc: 'Sin datos de calidad, las iniciativas de IA están condenadas a resultados pobres o sesgados.' });
+    if (scores.talent < 30) risks.push({ level: 'high', title: 'Brecha crítica de talento', desc: 'La ausencia de capacidades internas impide la ejecución y genera dependencia excesiva de terceros.' });
+    if (scores.strategy < 40) risks.push({ level: 'medium', title: 'Desalineación estratégica', desc: 'Sin estrategia formal, los proyectos de IA se dispersan sin generar impacto real en el negocio.' });
+    if (scores.operations < 35) risks.push({ level: 'medium', title: 'Pilotitis: dificultad para escalar', desc: 'Los pilotos no se convierten en producción. Riesgo de fatiga organizacional con la IA.' });
+    if (scores.technology < 40) risks.push({ level: 'medium', title: 'Deuda técnica en IA', desc: 'La infraestructura actual puede no soportar soluciones de IA a escala de producción.' });
+    if ((data.investBarriers || []).includes('culture')) risks.push({ level: 'medium', title: 'Resistencia organizacional', desc: 'La cultura actual puede frenar la adopción incluso con la tecnología adecuada.' });
+    if (scores.total > 60 && scores.governance < 50) risks.push({ level: 'low', title: 'Velocidad sin control', desc: 'La organización avanza rápido en IA pero la gobernanza no sigue el ritmo.' });
+    
+    if (risks.length === 0) risks.push({ level: 'low', title: 'Perfil de riesgo controlado', desc: 'No se detectan riesgos críticos inmediatos. Mantener monitorización continua.' });
+    
+    let riskHTML = '';
+    risks.forEach(r => {
+      riskHTML += `<div class="risk-item risk-${r.level}"><div class="risk-level">${r.level === 'high' ? '● Riesgo Alto' : r.level === 'medium' ? '● Riesgo Medio' : '● Riesgo Bajo'}</div><p><strong>${r.title}</strong><br>${r.desc}</p></div>`;
+    });
+    document.getElementById('riskGrid').innerHTML = riskHTML;
+    
+    // Recommendations
+    const recs = generateRecommendations(scores, benchmark, data);
+    let recHTML = '';
+    recs.forEach((r, i) => {
+      recHTML += `
+        <div class="rec-item">
+          <div class="rec-priority ${r.priorityCls}">${i + 1}</div>
+          <div class="rec-content">
+            <h4>${r.title}</h4>
+            <p>${r.desc}</p>
+            <div class="rec-tags">
+              <span class="rec-tag">${r.dimension}</span>
+              <span class="rec-tag">${r.timeframe}</span>
+              <span class="rec-tag">${r.effort}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    document.getElementById('recommendations').innerHTML = recHTML;
+    
+    // Readiness Chart
+    const areas = ['Estrategia', 'Datos', 'Tecnología', 'Talento', 'Gobernanza', 'Operaciones'];
+    const areaScores = [scores.strategy, scores.data, scores.technology, scores.talent, scores.governance, scores.operations];
+    let readyHTML = '';
+    areas.forEach((a, i) => {
+      const colors = ['#00338D', '#00A3E0', '#7B61FF', '#00A870', '#F5A623', '#E5383B'];
+      readyHTML += `
+        <div class="invest-row">
+          <div class="invest-label">${a}</div>
+          <div class="invest-bar-bg"><div class="invest-bar-fill" style="width:${areaScores[i]}%; background:${colors[i]};"></div></div>
+          <div class="invest-val" style="color:${colors[i]}">${areaScores[i]}%</div>
+        </div>
+      `;
+    });
+    document.getElementById('readinessChart').innerHTML = readyHTML;
+    
+    // Roadmap
+    const roadmap = generateRoadmap(scores, maturity.level);
+    document.getElementById('roadmap').innerHTML = roadmap;
+    
+    // Show results
+    document.getElementById('generatingView').style.display = 'none';
+    document.getElementById('resultsView').style.display = 'block';
+    
+  }, 1800);
+}
+
+function generateRecommendations(scores, benchmark, data) {
+  const recs = [];
+  
+  // Sort dimensions by gap to benchmark (worst first)
+  const gaps = [
+    { dim: 'Estrategia', key: 'strategy', score: scores.strategy, bench: benchmark.strategy },
+    { dim: 'Datos', key: 'data', score: scores.data, bench: benchmark.data },
+    { dim: 'Tecnología', key: 'technology', score: scores.technology, bench: benchmark.technology },
+    { dim: 'Talento', key: 'talent', score: scores.talent, bench: benchmark.talent },
+    { dim: 'Gobernanza', key: 'governance', score: scores.governance, bench: benchmark.governance },
+    { dim: 'Operaciones', key: 'operations', score: scores.operations, bench: benchmark.operations }
+  ].sort((a, b) => (a.score - a.bench) - (b.score - b.bench));
+  
+  // Generate smart recommendations based on weakest areas
+  gaps.forEach(g => {
+    if (g.score < 30) {
+      const recMap = {
+        strategy: { title: 'Definir estrategia formal de IA con sponsor ejecutivo', desc: 'Crear un documento estratégico de IA alineado con los objetivos de negocio, con un sponsor del C-Suite y KPIs claros. Incluir un roadmap a 18 meses con quick wins identificados.', timeframe: '0-3 meses', effort: 'Esfuerzo medio' },
+        data: { title: 'Auditoría y plan de calidad de datos urgente', desc: 'Realizar una auditoría completa del patrimonio de datos: inventariar, evaluar calidad, identificar gaps y definir un plan de Data Quality con owner para cada dominio de datos.', timeframe: '0-3 meses', effort: 'Esfuerzo alto' },
+        technology: { title: 'Establecer plataforma base de IA/ML', desc: 'Seleccionar e implementar una plataforma cloud de IA (Azure AI, AWS, GCP) con un entorno sandbox para experimentación y un primer caso de uso en piloto.', timeframe: '0-6 meses', effort: 'Esfuerzo alto' },
+        talent: { title: 'Programa de upskilling masivo en IA', desc: 'Lanzar un programa escalonado: formación básica para todos los empleados, intermedia para managers y avanzada para equipos técnicos. Considerar Centro de Excelencia.', timeframe: '0-6 meses', effort: 'Esfuerzo medio' },
+        governance: { title: 'Crear marco de gobernanza de IA básico', desc: 'Establecer una política de uso de IA, proceso de evaluación de riesgos y comité de gobernanza. Prioritario ante la entrada en vigor del EU AI Act.', timeframe: '0-3 meses', effort: 'Esfuerzo medio' },
+        operations: { title: 'Definir metodología de delivery de proyectos IA', desc: 'Crear un proceso estandarizado para desarrollar proyectos de IA: desde la identificación del caso de uso hasta la puesta en producción, con gates de calidad.', timeframe: '3-6 meses', effort: 'Esfuerzo medio' }
+      };
+      recs.push({ ...recMap[g.key], dimension: g.dim, priorityCls: 'priority-high' });
+    } else if (g.score < 55) {
+      const recMap = {
+        strategy: { title: 'Alinear roadmap de IA con métricas de negocio', desc: 'Refinar la estrategia para vincular cada iniciativa de IA con un KPI de negocio medible. Establecer revisiones trimestrales de progreso con el C-Suite.', timeframe: '3-6 meses', effort: 'Esfuerzo medio' },
+        data: { title: 'Evolucionar hacia una arquitectura de datos moderna', desc: 'Implementar data governance formal, avanzar hacia data mesh o data lakehouse, y establecer pipelines automatizados de calidad de datos.', timeframe: '3-9 meses', effort: 'Esfuerzo alto' },
+        technology: { title: 'Implementar MLOps y pipeline de CI/CD para IA', desc: 'Madurar las capacidades técnicas con MLOps, monitorización de modelos en producción, versionado y testing automatizado.', timeframe: '3-6 meses', effort: 'Esfuerzo alto' },
+        talent: { title: 'Consolidar Centro de Excelencia de IA', desc: 'Formalizar el CoE con roles claros (ML Engineers, Data Scientists, AI Product Managers). Crear comunidad de práctica y sistema de mentoría.', timeframe: '3-6 meses', effort: 'Esfuerzo medio' },
+        governance: { title: 'Implementar framework de IA Responsable', desc: 'Establecer procesos de auditoría de sesgos, explicabilidad, impact assessments y documentación de modelos (model cards). Prepararse para el EU AI Act.', timeframe: '3-6 meses', effort: 'Esfuerzo medio' },
+        operations: { title: 'Escalar pilotos exitosos a producción', desc: 'Identificar los 3-5 pilotos con mayor ROI potencial y crear un plan de escalado con recursos dedicados, métricas de éxito y timeline.', timeframe: '3-6 meses', effort: 'Esfuerzo alto' }
+      };
+      recs.push({ ...recMap[g.key], dimension: g.dim, priorityCls: 'priority-medium' });
+    } else {
+      const recMap = {
+        strategy: { title: 'Evolucionar hacia IA como ventaja competitiva diferencial', desc: 'Explorar oportunidades de IA para crear nuevos modelos de negocio, monetizar datos o liderar el sector con productos AI-first.', timeframe: '6-12 meses', effort: 'Esfuerzo estratégico' },
+        data: { title: 'Implementar data products y monetización de datos', desc: 'Evolucionar hacia data-as-a-product, crear marketplace interno de datos y explorar oportunidades de monetización externa.', timeframe: '6-12 meses', effort: 'Esfuerzo alto' },
+        technology: { title: 'Innovar con IA Generativa y modelos propios', desc: 'Explorar fine-tuning de LLMs con datos propios, RAG avanzado, y construir capacidades diferenciadas de IA generativa.', timeframe: '6-12 meses', effort: 'Esfuerzo alto' },
+        talent: { title: 'Posicionarse como employer brand en IA', desc: 'Crear programas de atracción de talento IA, partnerships con universidades, publicaciones técnicas y participación en comunidad.', timeframe: '6-12 meses', effort: 'Esfuerzo medio' },
+        governance: { title: 'Certificación y auditoría externa de IA', desc: 'Buscar certificaciones de IA responsable, implementar auditorías externas y posicionar la gobernanza como ventaja reputacional.', timeframe: '6-12 meses', effort: 'Esfuerzo medio' },
+        operations: { title: 'Automatización inteligente end-to-end', desc: 'Combinar IA con procesos core para crear operaciones autónomas, decisiones automatizadas y optimización continua.', timeframe: '6-12 meses', effort: 'Esfuerzo alto' }
+      };
+      recs.push({ ...recMap[g.key], dimension: g.dim, priorityCls: 'priority-low' });
+    }
+  });
+  
+  // Add barrier-specific recommendations
+  if ((data.investBarriers || []).includes('roi')) {
+    recs.splice(2, 0, {
+      title: 'Crear framework de medición de ROI para IA',
+      desc: 'Definir métricas estándar de valor (ahorro de tiempo, reducción de errores, ingresos incrementales) con dashboard de seguimiento por proyecto.',
+      dimension: 'Transversal',
+      timeframe: '0-3 meses',
+      effort: 'Esfuerzo bajo',
+      priorityCls: 'priority-high'
+    });
+  }
+  
+  return recs.slice(0, 8);
+}
+
+function generateRoadmap(scores, level) {
+  const phases = [];
+  
+  if (level <= 2) {
+    phases.push({
+      period: 'Mes 1-6: Cimentar',
+      items: [
+        'Definir estrategia de IA y obtener patrocinio ejecutivo',
+        'Auditoría de datos y plan de calidad',
+        'Lanzar programa de formación básica en IA para toda la organización',
+        'Crear política de uso de IA y marco de gobernanza inicial',
+        'Seleccionar 2-3 casos de uso de alto impacto y bajo riesgo'
+      ]
+    });
+    phases.push({
+      period: 'Mes 7-12: Construir',
+      items: [
+        'Implementar plataforma cloud de IA con primer piloto en producción',
+        'Establecer Centro de Excelencia (o equipo dedicado) de IA',
+        'Desarrollar data governance y pipelines de datos automatizados',
+        'Medir ROI de primeros pilotos y comunicar resultados',
+        'Preparar cumplimiento EU AI Act'
+      ]
+    });
+    phases.push({
+      period: 'Mes 13-18: Escalar',
+      items: [
+        'Escalar pilotos exitosos a producción',
+        'Ampliar portfolio de casos de uso de IA',
+        'Implementar MLOps y monitorización de modelos',
+        'Programa de upskilling intermedio para managers y líderes',
+        'Revisión estratégica y actualización del roadmap'
+      ]
+    });
+  } else if (level <= 3) {
+    phases.push({
+      period: 'Mes 1-6: Consolidar',
+      items: [
+        'Formalizar CoE de IA con roles y presupuesto dedicado',
+        'Implementar MLOps completo con CI/CD para modelos',
+        'Reforzar data governance y preparar EU AI Act',
+        'Escalar 3-5 casos de uso a producción con métricas de ROI',
+        'Programa avanzado de gestión del cambio'
+      ]
+    });
+    phases.push({
+      period: 'Mes 7-12: Acelerar',
+      items: [
+        'Explorar IA Generativa para casos de uso internos',
+        'Crear proceso estandarizado de delivery de proyectos IA',
+        'Framework de IA Responsable con auditoría de sesgos',
+        'Integrar IA en los principales procesos de negocio',
+        'Medir impacto agregado de IA en P&L'
+      ]
+    });
+    phases.push({
+      period: 'Mes 13-18: Innovar',
+      items: [
+        'IA como componente en nuevos productos/servicios',
+        'Data products internos y cultura data-driven',
+        'Partnerships tecnológicos estratégicos',
+        'Automatización inteligente de procesos end-to-end',
+        'Posicionar la organización como referente en IA del sector'
+      ]
+    });
+  } else {
+    phases.push({
+      period: 'Mes 1-6: Optimizar',
+      items: [
+        'Fine-tuning de LLMs con datos propios y RAG avanzado',
+        'Automatización inteligente end-to-end en operaciones core',
+        'Certificación externa de IA Responsable',
+        'Data products y explorar monetización de datos',
+        'Programa de employer branding en IA'
+      ]
+    });
+    phases.push({
+      period: 'Mes 7-12: Diferenciar',
+      items: [
+        'Desarrollar productos/servicios AI-first',
+        'Crear ventajas competitivas basadas en IA propietaria',
+        'Partnerships con universidades e investigación aplicada',
+        'Operaciones autónomas con decisiones AI-driven',
+        'Expandir impacto de IA a nuevos mercados/segmentos'
+      ]
+    });
+    phases.push({
+      period: 'Mes 13-18: Liderar',
+      items: [
+        'Liderar estándares del sector en IA',
+        'Ecosistema de innovación abierta con partners',
+        'IA como core del modelo de negocio',
+        'Contribuir a comunidad de IA (publicaciones, open source)',
+        'Visión a 3-5 años de IA transformacional'
+      ]
+    });
+  }
+  
+  let html = '<div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:16px;">';
+  const colors = ['var(--kpmg-blue)', 'var(--kpmg-cyan)', 'var(--accent)'];
+  phases.forEach((phase, i) => {
+    html += `<div style="border-top: 3px solid ${colors[i]}; padding-top: 16px;">
+      <h4 style="font-size:14px; font-weight:700; margin-bottom:12px; color:${colors[i]};">${phase.period}</h4>
+      <ul style="list-style:none; padding:0;">`;
+    phase.items.forEach(item => {
+      html += `<li style="font-size:13px; padding:6px 0; border-bottom:1px solid var(--border); color:var(--text);">✓ ${item}</li>`;
+    });
+    html += '</ul></div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+// ========== EXPORT ==========
+function exportReport() {
+  const results = document.getElementById('resultsView');
+  if (!results) return;
+  
+  html2canvas(results, { 
+    scale: 2, 
+    useCORS: true,
+    backgroundColor: '#F4F6FA',
+    windowWidth: 1200
+  }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = `KPMG_AI_Diagnostic_${document.getElementById('orgName')?.value || 'Report'}_${new Date().toISOString().slice(0,10)}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
+// ========== RESET ==========
+function resetAll() {
+  if (!confirm('¿Estás seguro de que quieres reiniciar todo el diagnóstico?')) return;
+  Object.keys(data).forEach(k => delete data[k]);
+  document.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(el => el.value = '');
+  document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+  document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+  document.querySelectorAll('input[type="range"]').forEach(el => { el.value = el.defaultValue; updateSlider(el); });
+  document.getElementById('btnExport').style.display = 'none';
+  goToStep(0);
+}
+
+// Init
+updateProgress();
+</script>
+
+</body>
+</html>
